@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测你像哪个中国古代神兽</title>
+<style>
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f0d78c;
+    --ink: #1a1420;
+    --text: #3d2f45;
+    --card-bg: rgba(255, 250, 240, 0.92);
+    --shadow: 0 20px 60px rgba(30, 10, 40, 0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 20% 10%, #2b1a3e 0%, #1a1420 45%, #0d0a12 100%);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 背景漂浮粒子 */
+  #particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    bottom: -30px;
+    font-size: 18px;
+    color: rgba(212, 175, 55, 0.5);
+    animation: floatUp linear infinite;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* 祥云纹背景光晕 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 120%, rgba(212,175,55,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(120,60,160,0.15) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 620px;
+  }
+
+  /* ---------- 卡片容器 ---------- */
+  .card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 48px 40px;
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(212,175,55,0.35);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(6px);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #d4af37, #f0d78c, #d4af37);
+  }
+  /* 四角回纹装饰 */
+  .corner {
+    position: absolute;
+    width: 26px; height: 26px;
+    border: 2px solid rgba(212,175,55,0.6);
+  }
+  .corner.tl { top: 16px; left: 16px; border-right: none; border-bottom: none; }
+  .corner.tr { top: 16px; right: 16px; border-left: none; border-bottom: none; }
+  .corner.bl { bottom: 16px; left: 16px; border-right: none; border-top: none; }
+  .corner.br { bottom: 16px; right: 16px; border-left: none; border-top: none; }
+
+  /* ---------- 页面切换 ---------- */
+  .screen { display: none; animation: fadeIn .5s ease both; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- 标题 ---------- */
+  .title-wrap { text-align: center; margin-bottom: 28px; }
+  .badge {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #8a6d3b;
+    background: rgba(212,175,55,0.15);
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(212,175,55,0.4);
+  }
+  h1 {
+    font-size: 34px;
+    color: #2b1a3e;
+    font-weight: 800;
+    letter-spacing: 2px;
+    line-height: 1.3;
+  }
+  .subtitle {
+    color: #7a6a85;
+    font-size: 15px;
+    margin-top: 12px;
+    line-height: 1.7;
+  }
+
+  /* ---------- 主视觉神兽 ---------- */
+  .hero-beast {
+    font-size: 110px;
+    text-align: center;
+    margin: 8px 0 18px;
+    line-height: 1;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.25));
+    animation: heroPulse 3s ease-in-out infinite;
+  }
+  @keyframes heroPulse {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 16px 32px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #fff;
+    background: linear-gradient(135deg, #b8860b, #d4af37, #b8860b);
+    background-size: 200% 200%;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(212,175,55,0.4);
+    transition: all .3s ease;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px rgba(212,175,55,0.55);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn.secondary {
+    background: transparent;
+    color: #8a6d3b;
+    border: 2px solid rgba(212,175,55,0.6);
+    box-shadow: none;
+    animation: none;
+  }
+  .btn.secondary:hover {
+    background: rgba(212,175,55,0.1);
+    box-shadow: none;
+  }
+
+  /* ---------- 进度条 ---------- */
+  .progress-wrap { margin-bottom: 26px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #8a6d3b;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .progress-bar {
+    height: 10px;
+    background: rgba(212,175,55,0.15);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #b8860b, #f0d78c);
+    border-radius: 999px;
+    transition: width .5s cubic-bezier(.22,.61,.36,1);
+  }
+
+  /* ---------- 题目 ---------- */
+  .question-num {
+    font-size: 13px;
+    color: #b8860b;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2b1a3e;
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+  .options { display: flex; flex-direction: column; gap: 14px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: #fff;
+    border: 2px solid rgba(212,175,55,0.25);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all .25s ease;
+    font-size: 16px;
+    color: #3d2f45;
+    text-align: left;
+    width: 100%;
+  }
+  .option:hover {
+    border-color: #d4af37;
+    background: #fffdf5;
+    transform: translateX(6px);
+    box-shadow: 0 6px 18px rgba(212,175,55,0.2);
+  }
+  .option .opt-icon {
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .option .opt-letter {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(212,175,55,0.15);
+    color: #b8860b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all .25s ease;
+  }
+  .option:hover .opt-letter {
+    background: #d4af37;
+    color: #fff;
+  }
+
+  /* ---------- 结果页 ---------- */
+  .result-reveal { text-align: center; }
+  .result-label {
+    font-size: 14px;
+    letter-spacing: 5px;
+    color: #b8860b;
+    margin-bottom: 8px;
+  }
+  .result-beast-char {
+    font-size: 120px;
+    line-height: 1;
+    margin: 10px 0;
+    animation: revealPop .8s cubic-bezier(.175,.885,.32,1.4) both;
+    filter: drop-shadow(0 10px 26px rgba(0,0,0,0.3));
+  }
+  @keyframes revealPop {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .result-name {
+    font-size: 34px;
+    font-weight: 800;
+    color: #2b1a3e;
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+  }
+  .result-title {
+    font-size: 16px;
+    color: #b8860b;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+  }
+  .result-desc {
+    font-size: 15px;
+    color: #6b5a78;
+    line-height: 1.8;
+    text-align: left;
+    background: rgba(255,255,255,0.7);
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1px solid rgba(212,175,55,0.2);
+    margin-bottom: 20px;
+  }
+  .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .trait-tag {
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #fff;
+  }
+  .result-quote {
+    font-style: italic;
+    color: #8a6d3b;
+    font-size: 15px;
+    margin-bottom: 26px;
+    line-height: 1.6;
+  }
+  .match-section {
+    margin: 10px 0 24px;
+    text-align: left;
+  }
+  .match-section h3 {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: #8a6d3b;
+    margin-bottom: 12px;
+  }
+  .match-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 9px;
+    font-size: 14px;
+  }
+  .match-name {
+    width: 52px;
+    color: #3d2f45;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .match-bar-bg {
+    flex: 1;
+    height: 12px;
+    background: rgba(212,175,55,0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .match-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 1s ease .3s;
+  }
+  .match-pct {
+    width: 42px;
+    text-align: right;
+    color: #8a6d3b;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .result-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .result-actions .btn { max-width: 200px; margin: 0; font-size: 15px; }
+
+  @media (max-width: 520px) {
+    .card { padding: 34px 24px; }
+    h1 { font-size: 26px; }
+    .hero-beast { font-size: 80px; }
+    .result-beast-char { font-size: 90px; }
+    .question-text { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div id="particles"></div>
+
+<div class="app">
+  <div class="card">
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+
+    <!-- 欢迎页 -->
+    <div class="screen active" id="screen-welcome">
+      <div class="title-wrap">
+        <div class="badge">✨ 上古秘术 · 灵性鉴测 ✨</div>
+        <h1>测一测你像哪个<br>中国古代神兽</h1>
+        <p class="subtitle">青龙、白虎、朱雀、玄武、麒麟、凤凰、貔貅、白泽……<br>你的性格深处，潜藏着哪一位上古神兽的灵性？</p>
+      </div>
+      <div class="hero-beast">🐉</div>
+      <button class="btn" onclick="startQuiz()">开 始 测 试</button>
+      <p style="text-align:center; margin-top:16px; font-size:12px; color:#9a8aa5; letter-spacing:1px;">共 8 题 · 约 1 分钟</p>
+    </div>
+
+    <!-- 答题页 -->
+    <div class="screen" id="screen-quiz">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progress-label">第 1 / 8 题</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="question-num" id="question-num">Q1</div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options"></div>
+    </div>
+
+    <!-- 结果页 -->
+    <div class="screen" id="screen-result">
+      <div class="result-reveal">
+        <div class="result-label">🧭 你的本命神兽</div>
+        <div class="result-beast-char" id="result-char">龙</div>
+        <div class="result-name" id="result-name">青龙</div>
+        <div class="result-title" id="result-title">东方苍龙 · 智慧之主</div>
+        <div class="result-desc" id="result-desc"></div>
+        <div class="traits" id="result-traits"></div>
+        <p class="result-quote" id="result-quote"></p>
+        <div class="match-section">
+          <h3>✦ 灵性契合度排行 ✦</h3>
+          <div id="match-list"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn" onclick="restart()">再测一次</button>
+          <button class="btn secondary" onclick="shareResult()">分享结果</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 神兽数据 ============ */
+const BEASTS = {
+  qinglong: {
+    key: 'qinglong',
+    name: '青龙',
+    char: '龙',
+    title: '东方苍龙 · 智慧之主',
+    color: '#2e7d6b',
+    desc: '你是天生的领袖，目光长远，胸怀丘壑。青龙居东方、主生机，象征权威、智慧与守护。你善于在复杂局面中抽丝剥茧、运筹帷幄，身边人总会被你沉稳而坚定的气场吸引，愿意追随你的方向。',
+    traits: ['智慧', '威严', '领导力', '远见'],
+    quote: '「乘云气，御飞龙，游乎四海之外。」——《庄子·逍遥游》'
+  },
+  baihu: {
+    key: 'baihu',
+    name: '白虎',
+    char: '虎',
+    title: '西方战神 · 勇猛之魂',
+    color: '#8a8f9a',
+    desc: '你勇敢果决，敢作敢当，是天生的守护者。白虎居西方、主兵戈，象征勇气、正义与力量。面对挑战你从不退缩，越是逆境越能激发你的斗志，朋友有难时你总是第一个挺身而出。',
+    traits: ['勇敢', '正义', '果断', '守护'],
+    quote: '「虎啸生风，龙腾起云，英风所至，万邪辟易。」'
+  },
+  zhuque: {
+    key: 'zhuque',
+    name: '朱雀',
+    char: '雀',
+    title: '南方火德 · 热情之神',
+    color: '#d94f3d',
+    desc: '你热情似火，充满创造力，永远对生活保持赤诚。朱雀居南方、主火焰，象征激情、艺术与涅槃重生。你像一团永不熄灭的火焰，能点燃身边人的热情，即便历经挫折也能浴火重生、愈发耀眼。',
+    traits: ['热情', '艺术', '重生', '感染力'],
+    quote: '「凤凰涅槃，浴火重生，烈焰不熄，其志不灭。」'
+  },
+  xuanwu: {
+    key: 'xuanwu',
+    name: '玄武',
+    char: '龟',
+    title: '北方水德 · 沉稳之基',
+    color: '#3d5a80',
+    desc: '你沉稳内敛，坚韧不拔，是团队中最可靠的定海神针。玄武居北方、主水土，象征沉稳、智慧与长寿。你不喜张扬，却总能在关键时刻给出最理性的判断，以静制动、以柔克刚是你的处世之道。',
+    traits: ['沉稳', '坚韧', '理性', '可靠'],
+    quote: '「静水流深，智者无言，厚积薄发，行稳致远。」'
+  },
+  qilin: {
+    key: 'qilin',
+    name: '麒麟',
+    char: '麟',
+    title: '中央祥瑞 · 仁德之灵',
+    color: '#c9a227',
+    desc: '你心地纯善，待人真诚，是名副其实的祥瑞之星。麒麟出没处，必有祥瑞；你温柔而不软弱，仁厚而有原则，总能设身处地为他人着想，用善意化解纷争，是大家心中的暖阳。',
+    traits: ['仁慈', '善良', '温暖', '和平'],
+    quote: '「麟之趾，振振公子，于嗟麟兮。」——《诗经·周南》'
+  },
+  fenghuang: {
+    key: 'fenghuang',
+    name: '凤凰',
+    char: '凤',
+    title: '百鸟之王 · 高贵之姿',
+    color: '#c7497a',
+    desc: '你气质出众，追求完美，对生活有自己的坚持与品味。凤凰为百鸟之王，非梧桐不栖，非醴泉不饮，象征高贵、优雅与涅槃。你自带光芒却不张扬，优雅从容地活成自己想要的模样。',
+    traits: ['高贵', '优雅', '完美', '自信'],
+    quote: '「凤皇于飞，翙翙其羽，亦集爰止。」——《诗经·大雅》'
+  },
+  pixiu: {
+    key: 'pixiu',
+    name: '貔貅',
+    char: '貔',
+    title: '招财瑞兽 · 聚宝之使',
+    color: '#b8860b',
+    desc: '你目标明确，行动力超强，是天生的实干家与聚宝盆。貔貅有口无肛、只进不出，象征招财聚宝、守住财富与机遇。你眼光独到、懂得把握机会，一旦认定目标便会全力以赴、势在必得。',
+    traits: ['进取', '务实', '聚财', '行动力'],
+    quote: '「吞金纳玉，只进不出，广开财路，福泽绵长。」'
+  },
+  baize: {
+    key: 'baize',
+    name: '白泽',
+    char: '泽',
+    title: '通晓万物 · 博学之贤',
+    color: '#7c6f9e',
+    desc: '你博闻强识，聪慧通透，是行走的百科全书。白泽通晓天下万物、能言语、晓鬼神之事，象征智慧、博学与洞察。你总能看到别人忽略的细节，用知识洞察本质，是大家信赖的智者与军师。',
+    traits: ['博学', '聪慧', '洞察', '通透'],
+    quote: '「白泽者，上知天文，下晓地理，通万物之情。」'
+  }
+};
+
+/* ============ 题目数据 ============ */
+const QUESTIONS = [
+  {
+    q: '周末的空闲时光，你最喜欢怎么度过？',
+    options: [
+      { text: '独自看书、学习，充实自己', icon: '📚', scores: { baize: 3, qinglong: 2, xuanwu: 1 } },
+      { text: '约上好友吃喝玩乐、热闹聚会', icon: '🎉', scores: { pixiu: 2, zhuque: 3, fenghuang: 1 } },
+      { text: '运动健身、挑战自己的极限', icon: '🏃', scores: { baihu: 3, qinglong: 1, pixiu: 2 } },
+      { text: '在家休息养生、享受宁静', icon: '🍵', scores: { xuanwu: 3, qilin: 2, baize: 1 } }
+    ]
+  },
+  {
+    q: '面对突如其来的困难，你的第一反应是？',
+    options: [
+      { text: '冷静分析，寻找最优解', icon: '🧠', scores: { qinglong: 3, baize: 2, xuanwu: 1 } },
+      { text: '迎难而上，正面硬刚', icon: '⚔️', scores: { baihu: 3, qinglong: 1, zhuque: 1 } },
+      { text: '寻求伙伴帮助，一起解决', icon: '🤝', scores: { qilin: 3, fenghuang: 2, xuanwu: 1 } },
+      { text: '先吃顿好的，稳住心态再说', icon: '🍜', scores: { pixiu: 2, zhuque: 1, fenghuang: 1 } }
+    ]
+  },
+  {
+    q: '朋友眼中的你，最接近哪种形象？',
+    options: [
+      { text: '靠谱稳重的领导者', icon: '👑', scores: { qinglong: 3, xuanwu: 2, baize: 1 } },
+      { text: '勇敢无畏的守护者', icon: '🛡️', scores: { baihu: 3, qilin: 1, xuanwu: 1 } },
+      { text: '温柔体贴的治愈者', icon: '🌷', scores: { qilin: 3, fenghuang: 2, baize: 1 } },
+      { text: '多才多艺的艺术家', icon: '🎨', scores: { zhuque: 3, fenghuang: 3, baize: 1 } }
+    ]
+  },
+  {
+    q: '你最看重的人生价值是什么？',
+    options: [
+      { text: '财富与事业的成功', icon: '💰', scores: { pixiu: 3, qinglong: 2, baihu: 1 } },
+      { text: '智慧与知识的积累', icon: '📖', scores: { baize: 3, qinglong: 2, xuanwu: 1 } },
+      { text: '荣誉与尊严的坚守', icon: '🏆', scores: { baihu: 2, fenghuang: 3, qinglong: 1 } },
+      { text: '内心的平静与安稳', icon: '🌿', scores: { xuanwu: 3, qilin: 2, baize: 1 } }
+    ]
+  },
+  {
+    q: '如果只能选一种颜色，你会选？',
+    options: [
+      { text: '青绿 · 生机盎然', icon: '💚', scores: { qinglong: 3, zhuque: 1, xuanwu: 1 } },
+      { text: '火红 · 热烈奔放', icon: '❤️', scores: { zhuque: 3, fenghuang: 2, baihu: 1 } },
+      { text: '玄黑 · 深邃沉稳', icon: '🖤', scores: { xuanwu: 3, baize: 2, qinglong: 1 } },
+      { text: '金黄 · 尊贵闪耀', icon: '💛', scores: { pixiu: 3, qilin: 2, fenghuang: 1 } }
+    ]
+  },
+  {
+    q: '你的性格底色更偏向？',
+    options: [
+      { text: '外冷内热，慢热但长情', icon: '🌙', scores: { qinglong: 2, xuanwu: 3, baize: 1 } },
+      { text: '热情奔放，自来熟', icon: '☀️', scores: { zhuque: 3, fenghuang: 2, qilin: 1 } },
+      { text: '温柔善良，与世无争', icon: '🕊️', scores: { qilin: 3, fenghuang: 1, baize: 1 } },
+      { text: '豪爽大气，重情重义', icon: '🥂', scores: { baihu: 2, pixiu: 2, qinglong: 1 } }
+    ]
+  },
+  {
+    q: '如果可以选择一种「超能力」，你选？',
+    options: [
+      { text: '预知未来，洞悉先机', icon: '🔮', scores: { baize: 3, qinglong: 2, xuanwu: 1 } },
+      { text: '力大无穷，战无不胜', icon: '💪', scores: { baihu: 3, pixiu: 1, zhuque: 1 } },
+      { text: '治愈万物，抚平伤痛', icon: '✨', scores: { qilin: 3, fenghuang: 2, zhuque: 1 } },
+      { text: '点石成金，财源广进', icon: '🪙', scores: { pixiu: 3, qinglong: 1, baihu: 1 } }
+    ]
+  },
+  {
+    q: '你更向往哪种人生状态？',
+    options: [
+      { text: '隐居山林，与世无争', icon: '🏔️', scores: { xuanwu: 3, baize: 2, qilin: 1 } },
+      { text: '叱咤风云，成就一番伟业', icon: '🚀', scores: { qinglong: 3, pixiu: 2, baihu: 1 } },
+      { text: '自由自在，环游四海', icon: '🌊', scores: { fenghuang: 3, zhuque: 2, qinglong: 1 } },
+      { text: '热闹繁华，尽享当下', icon: '🏮', scores: { zhuque: 2, pixiu: 2, fenghuang: 1 } }
+    ]
+  }
+];
+
+/* ============ 状态 ============ */
+let currentQ = 0;
+let scores = {};
+let answered = false;
+
+/* ============ 背景粒子 ============ */
+function createParticles() {
+  const container = document.getElementById('particles');
+  const symbols = ['龙', '虎', '雀', '龟', '麟', '凤', '貔', '泽', '☁', '✦', '❋'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('span');
+    p.className = 'particle';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.fontSize = (12 + Math.random() * 16) + 'px';
+    p.style.animationDuration = (12 + Math.random() * 18) + 's';
+    p.style.animationDelay = (Math.random() * 20) + 's';
+    container.appendChild(p);
+  }
+}
+
+/* ============ 页面切换 ============ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ============ 开始测试 ============ */
+function startQuiz() {
+  currentQ = 0;
+  scores = {};
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+/* ============ 渲染题目 ============ */
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  answered = false;
+  document.getElementById('progress-label').textContent = `第 ${currentQ + 1} / ${QUESTIONS.length} 题`;
+  document.getElementById('progress-pct').textContent = Math.round(currentQ / QUESTIONS.length * 100) + '%';
+  document.getElementById('progress-fill').style.width = (currentQ / QUESTIONS.length * 100) + '%';
+  document.getElementById('question-num').textContent = 'Q' + (currentQ + 1);
+  document.getElementById('question-text').textContent = q.q;
+
+  const optBox = document.getElementById('options');
+  optBox.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `
+      <span class="opt-letter">${letters[i]}</span>
+      <span class="opt-icon">${opt.icon}</span>
+      <span>${opt.text}</span>
+    `;
+    btn.addEventListener('click', () => choose(opt, btn));
+    optBox.appendChild(btn);
+  });
+}
+
+/* ============ 选择答案 ============ */
+function choose(opt, btn) {
+  if (answered) return;
+  answered = true;
+
+  // 累加分数
+  Object.entries(opt.scores).forEach(([k, v]) => {
+    scores[k] = (scores[k] || 0) + v;
+  });
+
+  // 视觉反馈
+  document.querySelectorAll('.option').forEach(o => o.style.pointerEvents = 'none');
+  btn.style.borderColor = '#d4af37';
+  btn.style.background = '#fff6dd';
+  btn.style.transform = 'translateX(6px) scale(1.02)';
+  btn.querySelector('.opt-letter').style.background = '#d4af37';
+  btn.querySelector('.opt-letter').style.color = '#fff';
+
+  // 延迟进入下一题
+  setTimeout(() => {
+    currentQ++;
+    document.getElementById('progress-fill').style.width = (currentQ / QUESTIONS.length * 100) + '%';
+    document.getElementById('progress-pct').textContent = Math.round(currentQ / QUESTIONS.length * 100) + '%';
+    if (currentQ >= QUESTIONS.length) {
+      showResult();
+    } else {
+      renderQuestion();
+    }
+  }, 450);
+}
+
+/* ============ 计算结果 ============ */
+function computeResult() {
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const maxScore = sorted[0] ? sorted[0][1] : 0;
+  const topKey = sorted[0] ? sorted[0][0] : 'qinglong';
+  const total = sorted.reduce((sum, [, v]) => sum + v, 0) || 1;
+  return {
+    top: BEASTS[topKey],
+    ranking: sorted.slice(0, 5).map(([key, val]) => ({
+      beast: BEASTS[key],
+      pct: Math.round(val / total * 100)
+    }))
+  };
+}
+
+/* ============ 显示结果 ============ */
+function showResult() {
+  showScreen('screen-result');
+  const { top, ranking } = computeResult();
+
+  // 主结果
+  document.getElementById('result-char').textContent = top.char;
+  document.getElementById('result-name').textContent = top.name;
+  document.getElementById('result-title').textContent = top.title;
+  document.getElementById('result-desc').textContent = top.desc;
+  document.getElementById('result-quote').textContent = top.quote;
+
+  // 性格标签
+  const traitsBox = document.getElementById('result-traits');
+  traitsBox.innerHTML = '';
+  top.traits.forEach(t => {
+    const tag = document.createElement('span');
+    tag.className = 'trait-tag';
+    tag.style.background = top.color;
+    tag.textContent = t;
+    traitsBox.appendChild(tag);
+  });
+
+  // 契合度排行
+  const matchBox = document.getElementById('match-list');
+  matchBox.innerHTML = '';
+  const maxPct = ranking[0] ? ranking[0].pct : 100;
+  ranking.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'match-row';
+    row.innerHTML = `
+      <span class="match-name">${r.beast.char}·${r.beast.name}</span>
+      <div class="match-bar-bg">
+        <div class="match-bar-fill" style="width:0%; background:${r.beast.color}"></div>
+      </div>
+      <span class="match-pct">${r.pct}%</span>
+    `;
+    matchBox.appendChild(row);
+    // 动画填充
+    setTimeout(() => {
+      row.querySelector('.match-bar-fill').style.width = (r.pct / maxPct * 100) + '%';
+    }, 100 + i * 120);
+  });
+
+  // 主视觉配色
+  document.querySelector('.result-beast-char').style.color = top.color;
+}
+
+/* ============ 重新测试 ============ */
+function restart() {
+  showScreen('screen-welcome');
+  document.getElementById('progress-fill').style.width = '0%';
+}
+
+/* ============ 分享结果 ============ */
+function shareResult() {
+  const name = document.getElementById('result-name').textContent;
+  const title = document.getElementById('result-title').textContent;
+  const text = `🐉 测一测你像哪个中国古代神兽！\n我的本命神兽是【${name}】——${title}！\n快来测测你是哪位上古镇守神兽吧！`;
+  if (navigator.share) {
+    navigator.share({ title: '测一测你像哪个中国古代神兽', text }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('结果已复制到剪贴板，快去分享给朋友吧！');
+    }).catch(() => {
+      prompt('复制下方文字分享给朋友：', text);
+    });
+  } else {
+    prompt('复制下方文字分享给朋友：', text);
+  }
+}
+
+/* ============ 初始化 ============ */
+createParticles();
+</script>
+</body>
+</html>
